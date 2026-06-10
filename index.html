@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAAS PAL : Smart Office Supply Logistics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+
+    <style>
+        /* ================= THEME & VARIABLES ================= */
+        :root {
+            --navy-dark: #061121;
+            --navy-main: #0f294d;
+            --navy-light: #1a3b66;
+            --cyan-accent: #00e5ff;
+            --cyan-dim: rgba(0, 229, 255, 0.15);
+            --bg-light: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+            --border: #cbd5e1;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Prompt', sans-serif; }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            /* Data Node Grid Pattern */
+            background-image: 
+                linear-gradient(var(--cyan-dim) 1px, transparent 1px),
+                linear-gradient(90deg, var(--cyan-dim) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center top;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ================= 1. HERO SECTION ================= */
+        .hero {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-main) 100%);
+            border-bottom: 4px solid var(--cyan-accent);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 15px 35px rgba(15, 41, 77, 0.2);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: var(--cyan-accent);
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.4);
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero p { color: #94a3b8; font-size: 1.1rem; }
+
+        /* 3D Model Placeholder */
+        .model-frame {
+            width: 250px; height: 250px;
+            margin: 2rem auto 0;
+            border: 2px dashed var(--cyan-accent);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,229,255,0.1) 0%, transparent 70%);
+            display: flex; align-items: center; justify-content: center;
+            position: relative;
+        }
+        
+        .model-frame::before {
+            content: "3D ROBOT VIEWER";
+            color: var(--cyan-accent);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            position: absolute;
+            opacity: 0.6;
+        }
+
+        model-viewer { width: 100%; height: 100%; z-index: 2; }
+
+        /* ================= 2. PRODUCT GRID ================= */
+        .section-header {
+            font-size: 1.4rem;
+            color: var(--navy-dark);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .section-header i { color: var(--cyan-accent); background: var(--navy-main); padding: 8px; border-radius: 6px; }
+
+        /* Scrollable Container สำหรับสินค้าเยอะๆ */
+        .product-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+            margin-bottom: 3rem;
+            scrollbar-width: thin;
+            scrollbar-color: var(--navy-light) var(--border);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--navy-main);
+            border-radius: 8px;
+            padding: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            border-top-color: var(--cyan-accent);
+        }
+
+        .product-name { font-weight: 600; font-size: 1.1rem; margin-bottom: 1rem; min-height: 54px; }
+        
+        /* Input & Controls */
+        .control-group {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 8px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .input-qty, .input-unit {
+            width: 100%; padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--bg-light);
+            outline: none;
+        }
+
+        .btn-add {
+            width: 100%; padding: 10px;
+            background: var(--navy-main); color: white;
+            border: none; border-radius: 4px;
+            cursor: pointer; font-weight: 500;
+            transition: all 0.2s; position: relative; z-index: 2;
+        }
+
+        .btn-add:hover { background: var(--cyan-accent); color: var(--navy-dark); }
+
+        /* Hologram Hover Gimmick */
+        .hologram {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 41, 77, 0.9);
+            backdrop-filter: blur(3px);
+            color: white;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden;
+            transition: all 0.3s; z-index: 1;
+            border: 1px solid var(--cyan-accent);
+            border-radius: 8px;
+        }
+
+        .product-card:hover .hologram { opacity: 1; visibility: visible; }
+        .hologram .stock { font-size: 2rem; color: var(--cyan-accent); font-weight: 600; line-height: 1; margin: 10px 0; }
+
+        /* ================= 3 & 4. BOTTOM DASHBOARD ================= */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .panel::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 5px;
+            background: linear-gradient(90deg, var(--navy-main), var(--cyan-accent));
+            border-radius: 12px 12px 0 0;
+        }
+
+        /* Cart UI */
+        .cart-list { list-style: none; max-height: 350px; overflow-y: auto; padding-right: 10px; }
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem; border-bottom: 1px solid var(--border);
+            background: var(--bg-light); border-radius: 6px; margin-bottom: 8px;
+        }
+        .item-info h4 { font-size: 1rem; margin-bottom: 4px; color: var(--navy-main); }
+        .item-info p { font-size: 0.85rem; color: var(--text-gray); }
+        
+        .item-actions { display: flex; align-items: center; gap: 8px; }
+        .btn-icon {
+            width: 30px; height: 30px; border: 1px solid var(--border);
+            background: white; border-radius: 4px; cursor: pointer; color: var(--text-dark);
+        }
+        .btn-icon:hover { background: var(--border); }
+        .btn-del { color: var(--danger); border-color: #fca5a5; }
+        .btn-del:hover { background: #fee2e2; }
+
+        .empty-cart { text-align: center; padding: 2rem; color: var(--text-gray); font-style: italic; }
+
+        /* Form UI */
+        .form-group { margin-bottom: 1.2rem; }
+        .form-label { display: block; margin-bottom: 6px; font-weight: 500; font-size: 0.95rem; }
+        .form-control {
+            width: 100%; padding: 12px;
+            border: 1px solid var(--border); border-radius: 6px;
+            background: var(--bg-light); transition: all 0.3s;
+        }
+        .form-control:focus { outline: none; border-color: var(--cyan-accent); box-shadow: 0 0 0 3px var(--cyan-dim); }
+
+        .btn-submit {
+            width: 100%; padding: 14px; margin-top: 10px;
+            background: var(--cyan-accent); color: var(--navy-dark);
+            border: none; border-radius: 6px; font-size: 1.1rem; font-weight: 600;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0, 229, 255, 0.3); transition: all 0.3s;
+        }
+        .btn-submit:hover { background: var(--navy-main); color: white; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(15, 41, 77, 0.4); }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(6, 17, 33, 0.85); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: all 0.3s; z-index: 1000;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: white; padding: 3rem 2rem; border-radius: 12px;
+            text-align: center; max-width: 450px; width: 90%;
+            border-top: 5px solid var(--success); transform: translateY(20px); transition: all 0.3s;
+        }
+        .modal-overlay.active .modal-content { transform: translateY(0); }
+        .modal-content i { font-size: 4rem; color: var(--success); margin-bottom: 1rem; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="hero">
+            <h1>RAAS PAL</h1>
+            <p>Smart Office Supply Logistics & Distribution Dashboard</p>
+            <div class="model-frame">
+                </div>
+        </header>
+
+        <section>
+            <h2 class="section-header"><i class="fa-solid fa-boxes-stacked"></i> INVENTORY NODES (คลังอุปกรณ์สำนักงาน)</h2>
+            <div class="product-container">
+                <div class="product-grid" id="productGrid">
+                    </div>
+            </div>
+        </section>
+
+        <div class="dashboard-grid">
+            
+            <section class="panel">
+                <h2 class="section-header"><i class="fa-solid fa-cart-flatbed"></i> DISPATCH QUEUE (ตะกร้าเบิก)</h2>
+                <ul class="cart-list" id="cartList">
+                    <li class="empty-cart">ยังไม่มีอุปกรณ์ในคิวจัดส่ง</li>
+                </ul>
+            </section>
+
+            <section class="panel">
+                <h2 class="section-header"><i class="fa-solid fa-file-signature"></i> LOGISTICS MANIFEST (ฟอร์มยืนยัน)</h2>
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label class="form-label">รหัสพนักงาน (Staff ID)</label>
+                        <input type="text" id="empId" class="form-control" placeholder="เช่น EMP-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ชื่อ-นามสกุล (Full Name)</label>
+                        <input type="text" id="empName" class="form-control" placeholder="ระบุชื่อผู้เบิก" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">แผนก (Department)</label>
+                        <input type="text" id="dept" class="form-control" placeholder="ระบุแผนก" required>
+                    </div>
+                    <button type="submit" class="btn-submit"><i class="fa-solid fa-paper-plane"></i> Submit Request</button>
+                </form>
+            </section>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <i class="fa-solid fa-circle-check"></i>
+            <h2>ส่งคำสั่งเบิกสำเร็จ!</h2>
+            <p style="color: var(--text-gray); margin: 15px 0;">ระบบกำลังส่งข้อมูลไปยังส่วนกลางและจัดเตรียมอุปกรณ์ให้กับคุณ</p>
+            <button class="btn-submit" onclick="closeModal()" style="width: auto; padding: 10px 30px;">รับทราบ</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Array (รายการสินค้าทั้งหมด 70+ รายการตามที่ระบุ)
+        const products = [
+            { id: 'P001', name: 'สันปก 3 มม.', stock: 70, unit: 'สัน' },
+            { id: 'P002', name: 'สันปก 5 มม.', stock: 19, unit: 'สัน' },
+            { id: 'P003', name: 'สันปก 10 มม.', stock: 45, unit: 'สัน' },
+            { id: 'P004', name: 'สันปก 14 มม.', stock: 11, unit: 'สัน' },
+            { id: 'P005', name: 'เทปกระดาษกาว', stock: 1, unit: 'ม้วน' },
+            { id: 'P006', name: 'เทปสองหน้าเส้นเล็กบาง', stock: 2, unit: 'ม้วน' },
+            { id: 'P007', name: 'เทปกระดาษกาวย่นเล็ก', stock: 1, unit: 'ม้วน' },
+            { id: 'P008', name: 'เทปกระดาษกาวย่นใหญ่', stock: 1, unit: 'ม้วน' },
+            { id: 'P009', name: 'เทปใสอะคริลิก 1 นิ้ว 12 มม.', stock: 8, unit: 'ม้วน' },
+            { id: 'P010', name: 'เทปใส 3/4 นิ้ว 18 มม.', stock: 12, unit: 'ม้วน' },
+            { id: 'P011', name: 'เทปโฟมกาวสองหน้า สีขาว', stock: 4, unit: 'ม้วน' },
+            { id: 'P012', name: 'เทปดำ', stock: 1, unit: 'ม้วน' },
+            { id: 'P013', name: 'เทปลบคำผิด', stock: 4, unit: 'ม้วน' },
+            { id: 'P014', name: 'เทปใสใหญ่', stock: 12, unit: 'ม้วน' },
+            { id: 'P015', name: 'แผ่นรองแฟ้มขนาดเล็ก', stock: 2, unit: 'แพ็ค' },
+            { id: 'P016', name: 'ป้ายสติ๊กเกอร์อเนกประสงค์เล็ก', stock: 30, unit: 'แผ่น' },
+            { id: 'P017', name: 'ป้ายสติ๊กเกอร์อเนกประสงค์ใหญ่', stock: 30, unit: 'แผ่น' },
+            { id: 'P018', name: 'สติ๊กเกอร์วงกลม', stock: 20, unit: 'แผ่น' },
+            { id: 'P019', name: 'อินเด็คโน้ต', stock: 2, unit: 'แพ็ค' },
+            { id: 'P020', name: 'กระดาษโน้ตชนิดมีกาวในตัว', stock: 2, unit: 'เล่ม' },
+            { id: 'P021', name: 'แฟ้มใส่เอกสาร A5', stock: 3, unit: 'เล่ม' },
+            { id: 'P022', name: 'สมุดสันห่วง', stock: 6, unit: 'เล่ม' },
+            { id: 'P023', name: 'ริบบิ้นสีทอง', stock: 1, unit: 'ม้วน' },
+            { id: 'P024', name: 'ปากกาน้ำเงิน', stock: 6, unit: 'แท่ง' },
+            { id: 'P025', name: 'ปากกาเขียนไวท์บอร์ดสีน้ำเงิน', stock: 7, unit: 'แท่ง' },
+            { id: 'P026', name: 'ปากกาเขียนไวท์บอร์ดสีแดง', stock: 6, unit: 'แท่ง' },
+            { id: 'P027', name: 'ปากกาเขียนไวท์บอร์ดสีดำ', stock: 7, unit: 'แท่ง' },
+            { id: 'P028', name: 'ปากกาเคมี 2 หัว สีแดง', stock: 7, unit: 'แท่ง' },
+            { id: 'P029', name: 'ปากกาเคมี 2 หัว สีดำ', stock: 7, unit: 'แท่ง' },
+            { id: 'P030', name: 'ปากกาเคมี 2 หัว สีน้ำเงิน', stock: 3, unit: 'แท่ง' },
+            { id: 'P031', name: 'ปากกาไฮไลท์สีเหลือง', stock: 3, unit: 'แท่ง' },
+            { id: 'P032', name: 'ปากกาไฮไลท์สีแดง', stock: 1, unit: 'แท่ง' },
+            { id: 'P033', name: 'ปากกาไฮไลท์สีชมพู', stock: 3, unit: 'แท่ง' },
+            { id: 'P034', name: 'ปากกาไฮไลท์สีฟ้า', stock: 1, unit: 'แท่ง' },
+            { id: 'P035', name: 'แฟ้มซองพลาสติก', stock: 31, unit: 'เล่ม' },
+            { id: 'P036', name: 'ปกใส', stock: 80, unit: 'แผ่น' },
+            { id: 'P037', name: 'กระดาษปริ้นรูป', stock: 90, unit: 'แผ่น' },
+            { id: 'P038', name: 'สมุดบันทึกมุมมัน', stock: 3, unit: 'เล่ม' },
+            { id: 'P039', name: 'กระดาษการ์ดสี', stock: 250, unit: 'แผ่น' },
+            { id: 'P040', name: 'สมุดบันทึกปกน้ำตาล', stock: 3, unit: 'เล่ม' },
+            { id: 'P041', name: 'ซองไปรษณีย์ C4', stock: 11, unit: 'ซอง' },
+            { id: 'P042', name: 'ซองน้ำตาล C4', stock: 93, unit: 'ซอง' },
+            { id: 'P043', name: 'ซองกระดาษน้ำตาล C4', stock: 6, unit: 'ซอง' },
+            { id: 'P044', name: 'ซองกระดาษน้ำตาลปานกลาง C4', stock: 87, unit: 'ซอง' },
+            { id: 'P045', name: 'ซองกระดาษน้ำตาล A5', stock: 20, unit: 'ซอง' },
+            { id: 'P046', name: 'ถ่าน Panasonic AA', stock: 14, unit: 'ก้อน' },
+            { id: 'P047', name: 'ถ่าน Panasonic AAA', stock: 8, unit: 'ก้อน' },
+            { id: 'P048', name: 'ยางลบ', stock: 27, unit: 'ก้อน' },
+            { id: 'P049', name: 'ดินสอ 2B', stock: 36, unit: 'แท่ง' },
+            { id: 'P050', name: 'แปรงลบกระดาน', stock: 1, unit: 'อัน' },
+            { id: 'P051', name: 'ลวดเสียบกระดาษ เบอร์ 1 (33มม.)', stock: 14, unit: 'กล่อง' },
+            { id: 'P052', name: 'กาว UHU แท่ง 21 กรัม', stock: 4, unit: 'แท่ง' },
+            { id: 'P053', name: 'กาว UHU แท่ง 8.2 กรัม', stock: 1, unit: 'แท่ง' },
+            { id: 'P054', name: 'หมึกเติมแผ่นประทับสีน้ำเงิน', stock: 2, unit: 'กล่อง' },
+            { id: 'P055', name: 'ถ่านอัลคาไลน์', stock: 2, unit: 'ก้อน' },
+            { id: 'P056', name: 'แท่นประทับเบอร์ 1 สีม่วง', stock: 1, unit: 'ตลับ' },
+            { id: 'P057', name: 'เครื่องคิดเลข CANON', stock: 2, unit: 'เครื่อง' },
+            { id: 'P058', name: 'น้ำยาทำความสะอาดไวท์บอร์ด', stock: 1, unit: 'ขวด' },
+            { id: 'P059', name: 'พวงกุญแจพลาสติก', stock: 102, unit: 'อัน' },
+            { id: 'P060', name: 'แท่นตัดเทปตั้งโต๊ะ', stock: 1, unit: 'อัน' },
+            { id: 'P061', name: 'คลิปดำ No.412/110 (2ขา)', stock: 12, unit: 'ตัว' },
+            { id: 'P062', name: 'คลิปดำ No.411/112 (2ขา)', stock: 6, unit: 'กล่อง' },
+            { id: 'P063', name: 'คลิปดำ No.415/111 (2ขา)', stock: 3, unit: 'กล่อง' },
+            { id: 'P064', name: 'คลิปดำ No.414/108 (2ขา)', stock: 7, unit: 'กล่อง' },
+            { id: 'P065', name: 'ที่ปั๊มโลโก้บริษัท', stock: 2, unit: 'กล่อง' },
+            { id: 'P066', name: 'ไส้แม็กเบอร์ 10-1M', stock: 65, unit: 'กล่อง' },
+            { id: 'P067', name: 'ไส้แม็กเบอร์ 35-5M', stock: 2, unit: 'กล่อง' },
+            { id: 'P068', name: 'ไส้แม็กเบอร์ 3-1M', stock: 1, unit: 'กล่อง' },
+            { id: 'P069', name: 'ไส้แม็กเบอร์ 35-1M', stock: 1, unit: 'กล่อง' },
+            { id: 'P070', name: 'ไทลินอล', stock: 2, unit: 'แผง' },
+            { id: 'P071', name: 'เครื่องมือเย็บผ้า', stock: 1, unit: 'เครื่อง' },
+            { id: 'P072', name: 'เครื่องเจาะกระดาษ', stock: 1, unit: 'เครื่อง' },
+            { id: 'P073', name: 'ตรายางวันที่', stock: 2, unit: 'เครื่อง' },
+            { id: 'P074', name: 'แม็ก', stock: 5, unit: 'อัน' },
+            { id: 'P075', name: 'กรรไกร', stock: 1, unit: 'อัน' },
+            { id: 'P076', name: 'คัตเตอร์ใหญ่', stock: 1, unit: 'อัน' },
+            { id: 'P077', name: 'คัตเตอร์เหล็กเล็ก', stock: 1, unit: 'อัน' },
+            { id: 'P078', name: 'มีดคัตเตอร์เล็ก', stock: 2, unit: 'อัน' },
+            { id: 'P079', name: 'มีดคัตเตอร์ใหญ่', stock: 1, unit: 'อัน' },
+            { id: 'P080', name: 'กระดาษสีเหลือง', stock: 500, unit: 'แผ่น' },
+            { id: 'P081', name: 'กระดาษสีแดง', stock: 200, unit: 'แผ่น' },
+            { id: 'P082', name: 'กระดาษสีเขียวเข้ม', stock: 150, unit: 'แผ่น' },
+            { id: 'P083', name: 'กระดาษสีส้ม', stock: 80, unit: 'แผ่น' },
+            { id: 'P084', name: 'ซองพลาสติกผูกเชือก', stock: 10, unit: 'ซอง' },
+            { id: 'P085', name: 'ซองสีขาวบริษัท', stock: 500, unit: 'ซอง' },
+            { id: 'P086', name: 'กระดาษ A4', stock: 3, unit: 'ลัง/รีม' },
+            { id: 'P087', name: 'กระดาษเคลือบ', stock: 1, unit: 'รีม' },
+            { id: 'P088', name: 'ไม้บรรทัดฟุตเหล็ก', stock: 3, unit: 'อัน' }
+        ];
+
+        // ตัวเลือกหน่วยนับ
+        const unitOptions = ['ชิ้น', 'อัน', 'แพ็ค', 'ลัง', 'รีม', 'แผ่น', 'แท่ง', 'ม้วน', 'สัน', 'เล่ม', 'ซอง', 'ก้อน', 'กล่อง', 'ตลับ', 'เครื่อง', 'ตัว', 'แผง', 'ขวด'];
+
+        let cart = [];
+
+        // 1. นำข้อมูลสินค้ามาสร้างเป็นการ์ดลงในหน้าเว็บ
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            
+            products.forEach(product => {
+                // สร้างตัวเลือก Dropdown สำหรับหน่วยนับ
+                let unitSelectHtml = `<select id="unit-${product.id}" class="input-unit">`;
+                unitOptions.forEach(u => {
+                    const selected = (u === product.unit) ? 'selected' : '';
+                    unitSelectHtml += `<option value="${u}" ${selected}>${u}</option>`;
+                });
+                unitSelectHtml += `</select>`;
+
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-name">${product.name}</div>
+                    
+                    <div class="control-group">
+                        <input type="number" id="qty-${product.id}" class="input-qty" min="1" max="${product.stock}" value="1">
+                        ${unitSelectHtml}
+                    </div>
+                    <button class="btn-add" onclick="addToCart('${product.id}')">Add to Cart <i class="fa-solid fa-plus"></i></button>
+                    
+                    <div class="hologram">
+                        <i class="fa-solid fa-microchip" style="font-size: 2rem; margin-bottom: 5px;"></i>
+                        <p style="font-size: 0.9rem;">หมวดหมู่: อุปกรณ์สำนักงาน</p>
+                        <p style="font-size: 0.9rem; margin-top:10px;">สต๊อกคงเหลือแบบ Real-time:</p>
+                        <div class="stock">${product.stock} ${product.unit}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 2. ฟังก์ชันเพิ่มของลงตะกร้า
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const qtyInput = document.getElementById(`qty-${productId}`);
+            const unitInput = document.getElementById(`unit-${productId}`);
+            
+            const qty = parseInt(qtyInput.value);
+            const selectedUnit = unitInput.value;
+
+            if (isNaN(qty) || qty <= 0) {
+                alert('กรุณาระบุจำนวนให้ถูกต้อง');
+                return;
+            }
+
+            // เช็คว่ามีสินค้าชนิดนี้ในตะกร้าแล้วหรือยัง
+            const existingItemIndex = cart.findIndex(item => item.id === productId && item.unit === selectedUnit);
+            const currentCartQty = existingItemIndex > -1 ? cart[existingItemIndex].qty : 0;
+
+            // ตรวจสอบสต๊อกคงเหลือ
+            if (currentCartQty + qty > product.stock) {
+                alert(`⚠️ ระบบแจ้งเตือน: สินค้า "${product.name}" สต๊อกคงเหลือไม่เพียงพอ (เหลือเพียง ${product.stock} ${product.unit})`);
+                return;
+            }
+
+            if (existingItemIndex > -1) {
+                cart[existingItemIndex].qty += qty;
+            } else {
+                cart.push({ id: product.id, name: product.name, qty: qty, unit: selectedUnit });
+            }
+
+            qtyInput.value = 1; // รีเซ็ตค่าหลังจากกดเพิ่ม
+            renderCart();
+        }
+
+        // 3. แสดงผลสินค้าที่อยู่ในตะกร้า
+        function renderCart() {
+            const cartList = document.getElementById('cartList');
+            cartList.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<li class="empty-cart">ยังไม่มีอุปกรณ์ในคิวจัดส่ง</li>';
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'cart-item';
+                li.innerHTML = `
+                    <div class="item-info">
+                        <h4>${item.name}</h4>
+                        <p>จำนวนที่ขอเบิก: <b>${item.qty} ${item.unit}</b></p>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-icon" onclick="updateCart(${index}, -1)"><i class="fa-solid fa-minus"></i></button>
+                        <span style="width: 20px; text-align:center; font-weight:bold;">${item.qty}</span>
+                        <button class="btn-icon" onclick="updateCart(${index}, 1)"><i class="fa-solid fa-plus"></i></button>
+                        <button class="btn-icon btn-del" onclick="removeFromCart(${index})" style="margin-left: 5px;"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                cartList.appendChild(li);
+            });
+        }
+
+        // 4. อัปเดตจำนวนสินค้าในตะกร้า (+ / -)
+        function updateCart(index, change) {
+            const item = cart[index];
+            const productInfo = products.find(p => p.id === item.id);
+            const newQty = item.qty + change;
+            
+            if (newQty > productInfo.stock) {
+                alert(`⚠️ สต๊อก ${productInfo.name} มีสูงสุดแค่ ${productInfo.stock} ${productInfo.unit}`);
+                return;
+            }
+
+            if (newQty > 0) {
+                item.qty = newQty;
+            } else {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        // 5. ลบออกจากตะกร้า
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            renderCart();
+        }
+
+        // 6. ระบบหลังบ้าน - จัดการตอนกดปุ่ม Submit (จำลองการส่งข้อมูลไป Webhook)
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            if (cart.length === 0) {
+                alert('⚠️ ตะกร้าว่างเปล่า กรุณาเลือกสินค้าก่อนส่งคำสั่งเบิก');
+                return;
+            }
+
+            // จำลองการสร้าง Payload เตรียมส่งให้ Webhook หรือ Google Apps Script
+            const payload = {
+                employeeId: document.getElementById('empId').value,
+                employeeName: document.getElementById('empName').value,
+                department: document.getElementById('dept').value,
+                orderItems: cart,
+                timestamp: new Date().toISOString()
+            };
+
+            // แสดง Log ใน Console
+            console.log('--- 🚀 กำลังส่งข้อมูลจัดเตรียมอุปกรณ์... ---');
+            console.log('📦 JSON Payload Data:', JSON.stringify(payload, null, 2));
+
+            /* // 💡 โค้ดสำหรับส่งข้อมูลไปยัง URL Webhook หรือ Google Apps Script จริงๆ
+            fetch('YOUR_WEBHOOK_OR_GAS_URL_HERE', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => console.log('Success'))
+            .catch(err => console.error(err));
+            */
+
+            // เด้ง Modal สำเร็จ
+            document.getElementById('successModal').classList.add('active');
+
+            // ล้างข้อมูลหน้าเว็บให้พร้อมสำหรับคนถัดไป
+            cart = [];
+            renderCart();
+            document.getElementById('checkoutForm').reset();
+        });
+
+        // ฟังก์ชันปิด Modal
+        function closeModal() {
+            document.getElementById('successModal').classList.remove('active');
+        }
+
+        // รันฟังก์ชันนี้ทันทีที่หน้าเว็บโหลดเสร็จ
+        window.onload = renderProducts;
+
+    </script>
+</body>
+</html>
+
+    
